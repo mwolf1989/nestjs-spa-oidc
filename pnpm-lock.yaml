@@ -13,7 +13,7 @@ importers:
     dependencies:
       oidc-spa:
         specifier: ^10.2.3
-        version: 10.2.3(rxjs@7.8.2)
+        version: 10.2.11(rxjs@7.8.2)
     devDependencies:
       '@nestjs/common':
         specifier: ^12.0.1
@@ -610,15 +610,15 @@ packages:
   natural-compare@1.4.0:
     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
 
-  oidc-spa@10.2.3:
-    resolution: {integrity: sha512-rbxDM5Ss1DLhXpjR35S6eGoI9o3+S8Z7gQVEn2yg4t11iM0nDI/XXxu+NDhuKKDwZaqCeeJYNZnUEc6rXG2lKQ==}
+  oidc-spa@10.2.11:
+    resolution: {integrity: sha512-2g8m3PNxB/jNpsv4G5Nns/qFPjRKdKlYqlrQaMpIVdCV3ug8a326lHi2SOderTO5Ocboa+zMbpWVXtLJRCYP7g==}
     peerDependencies:
       '@angular/common': '*'
       '@angular/core': '*'
       '@angular/router': '*'
       '@nuxt/kit': '*'
       '@tanstack/react-router': '*'
-      '@tanstack/react-start': '*'
+      '@tanstack/react-start': '>=1.168.25'
       '@types/react': '*'
       react: '*'
       rxjs: '*'
@@ -1281,7 +1281,7 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
-  oidc-spa@10.2.3(rxjs@7.8.2):
+  oidc-spa@10.2.11(rxjs@7.8.2):
     optionalDependencies:
       rxjs: 7.8.2
 
