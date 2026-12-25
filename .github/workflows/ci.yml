@@ -45,3 +45,20 @@ jobs:
         run: |
           node -e "const api = require('./dist'); if (!api.OidcSpaModule) process.exit(1)"
           node --input-type=module -e "const api = await import('./dist/index.js'); if (!api.OidcSpaModule) process.exit(1)"
+
+  strict-lint:
+    name: Strict lint / Node 22.18
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.8.0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22.18.0
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint:strict

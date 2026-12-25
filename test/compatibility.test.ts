@@ -10,16 +10,8 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { AnyRequest, ValidateAndDecodeAccessToken } from 'oidc-spa/server';
-import {
-  AuthGuard,
-  OidcService,
-  OidcSpaModule,
-  Public,
-  Roles,
-  RolesGuard,
-  type BaseDecodedAccessToken,
-  type OidcLogger,
-} from '../src';
+import { AuthGuard, OidcService, OidcSpaModule, Public, Roles, RolesGuard } from '../src';
+import type { BaseDecodedAccessToken, OidcLogger } from '../src';
 
 const logger: OidcLogger = {
   log: () => undefined,
@@ -42,7 +34,7 @@ function createExecutionContext(
   } as unknown as ExecutionContext;
 }
 
-test('exports a Nest dynamic module with the configured providers', () => {
+void test('exports a Nest dynamic module with the configured providers', () => {
   const module = OidcSpaModule.forRoot({
     issuerUri: 'https://issuer.example.test',
     audience: 'api',
@@ -55,7 +47,7 @@ test('exports a Nest dynamic module with the configured providers', () => {
   assert.equal(module.exports?.length, 3);
 });
 
-test('AuthGuard skips public handlers', async () => {
+void test('AuthGuard skips public handlers', async () => {
   const handler = () => undefined;
   Public()(handler);
 
@@ -69,7 +61,7 @@ test('AuthGuard skips public handlers', async () => {
   assert.equal(await guard.canActivate(createExecutionContext({ headers: {} }, handler)), true);
 });
 
-test('AuthGuard validates a bearer token and attaches the decoded user', async () => {
+void test('AuthGuard validates a bearer token and attaches the decoded user', async () => {
   const token: BaseDecodedAccessToken = {
     sub: 'user-1',
     aud: 'api',
@@ -92,7 +84,7 @@ test('AuthGuard validates a bearer token and attaches the decoded user', async (
   assert.equal(request.user, token);
 });
 
-test('AuthGuard rejects requests without an authorization header', async () => {
+void test('AuthGuard rejects requests without an authorization header', async () => {
   const oidcService = {
     decodeRequest: async () => {
       throw new UnauthorizedException('No authorization header provided');
@@ -106,7 +98,7 @@ test('AuthGuard rejects requests without an authorization header', async () => {
   );
 });
 
-test('AuthGuard preserves malformed-request errors', async () => {
+void test('AuthGuard preserves malformed-request errors', async () => {
   const oidcService = {
     decodeRequest: async () => {
       throw new BadRequestException('Malformed authentication request');
@@ -120,7 +112,7 @@ test('AuthGuard preserves malformed-request errors', async () => {
   );
 });
 
-test('OidcService passes DPoP proof and request metadata to oidc-spa', async () => {
+void test('OidcService passes DPoP proof and request metadata to oidc-spa', async () => {
   const service = new OidcService(
     {
       issuerUri: 'https://issuer.example.test',
@@ -180,7 +172,7 @@ test('OidcService passes DPoP proof and request metadata to oidc-spa', async () 
   });
 });
 
-test('RolesGuard enforces handler roles', () => {
+void test('RolesGuard enforces handler roles', () => {
   const handler = () => undefined;
   Roles('admin')(handler);
 
@@ -220,5 +212,29 @@ test('RolesGuard enforces handler roles', () => {
         ),
       ),
     ForbiddenException,
+  );
+});
+
+void test('RolesGuard and OidcService grant no roles for malformed realm_access', () => {
+  const handler = () => undefined;
+  Roles('admin')(handler);
+
+  const options = { issuerUri: 'https://issuer.example.test', audience: 'api' };
+  const guard = new RolesGuard(new Reflector(), logger, options);
+  const service = new OidcService(options, logger);
+
+  for (const realm_access of [undefined, null, 'admin', {}, { roles: 'administrator' }]) {
+    const user: BaseDecodedAccessToken = { sub: 'user-1', aud: 'api', realm_access };
+
+    assert.deepEqual(service.getUserRoles(user), []);
+    assert.throws(
+      () => guard.canActivate(createExecutionContext({ user }, handler)),
+      ForbiddenException,
+    );
+  }
+
+  assert.deepEqual(
+    service.getUserRoles({ sub: 'user-1', aud: 'api', realm_access: { roles: ['admin', 1] } }),
+    ['admin'],
   );
 });

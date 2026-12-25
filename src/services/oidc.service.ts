@@ -6,18 +6,16 @@ import {
   OnModuleInit,
   UnauthorizedException,
 } from '@nestjs/common';
-import {
-  extractRequestAuthContext,
-  oidcSpa,
-  type AnyRequest,
-  type ValidateAndDecodeAccessToken,
-} from 'oidc-spa/server';
+import { extractRequestAuthContext, oidcSpa } from 'oidc-spa/server';
+import type { AnyRequest, ValidateAndDecodeAccessToken } from 'oidc-spa/server';
+import type { z } from 'zod';
 import {
   BaseDecodedAccessToken,
   DefaultDecodedAccessTokenSchema,
 } from '../types/decoded-access-token.type';
 import { OidcSpaModuleOptions, OidcLogger } from '../types/module-options.type';
 import { OIDC_SPA_MODULE_OPTIONS, OIDC_LOGGER } from '../constants';
+import { getRealmRoles } from '../realm-roles';
 
 /**
  * Service responsible for OIDC token validation using the oidc-spa/server library.
@@ -62,7 +60,7 @@ export class OidcService<
       const { bootstrapAuth, validateAndDecodeAccessToken } = oidcSpa
         .withExpectedDecodedAccessTokenShape<T>({
           decodedAccessTokenSchema: (this.options.decodedAccessTokenSchema ||
-            DefaultDecodedAccessTokenSchema) as any,
+            DefaultDecodedAccessTokenSchema) as z.ZodType<T>,
         })
         .createUtils();
 
@@ -216,7 +214,7 @@ export class OidcService<
       return this.options.getRolesFromDecodedAccessToken(token);
     }
     // Default implementation for tokens with realm_access
-    return (token as any).realm_access?.roles || [];
+    return getRealmRoles(token);
   }
 
   /**
