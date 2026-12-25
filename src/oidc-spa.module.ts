@@ -173,17 +173,19 @@ export class OidcSpaModule {
   private static createAsyncProviders<T extends BaseDecodedAccessToken = BaseDecodedAccessToken>(
     options: OidcSpaModuleAsyncOptions<T>,
   ): Provider[] {
-    if (options.useFactory) {
+    const { useFactory } = options;
+
+    if (useFactory) {
       return [
         {
           provide: OIDC_SPA_MODULE_OPTIONS,
-          useFactory: options.useFactory,
+          useFactory,
           inject: options.inject || [],
         },
         {
           provide: OIDC_LOGGER,
-          useFactory: async (...args: any[]) => {
-            const moduleOptions = await options.useFactory!(...args);
+          useFactory: async (...args: unknown[]) => {
+            const moduleOptions = await useFactory(...args);
             return moduleOptions.logger || new ConsoleLogger();
           },
           inject: options.inject || [],

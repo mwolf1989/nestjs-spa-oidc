@@ -10,6 +10,7 @@ import { ROLES_KEY } from '../decorators/roles.decorator';
 import { BaseDecodedAccessToken } from '../types/decoded-access-token.type';
 import { OidcLogger, OidcSpaModuleOptions } from '../types/module-options.type';
 import { OIDC_LOGGER, OIDC_SPA_MODULE_OPTIONS } from '../constants';
+import { getRealmRoles } from '../realm-roles';
 
 /**
  * Minimal request interface for platform-agnostic support
@@ -71,7 +72,7 @@ export class RolesGuard<
     // Get user roles from the token using the configured function or default
     const userRoles = this.options.getRolesFromDecodedAccessToken
       ? this.options.getRolesFromDecodedAccessToken(user)
-      : (user as any).realm_access?.roles || [];
+      : getRealmRoles(user);
 
     this.logger.debug?.(`User ${user.sub} has roles: ${userRoles.join(', ')}`, RolesGuard.name);
 

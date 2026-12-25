@@ -67,11 +67,14 @@ export class AuthGuard implements CanActivate {
       );
 
       // Attach the decoded token to the request object for use in controllers
-      request.user = decodedToken as BaseDecodedAccessToken;
+      request.user = decodedToken;
 
       return true;
     } catch (error) {
-      this.logger.debug?.(`Token validation failed: ${(error as Error).message}`, AuthGuard.name);
+      this.logger.debug?.(
+        `Token validation failed: ${error instanceof Error ? error.message : String(error)}`,
+        AuthGuard.name,
+      );
       if (error instanceof HttpException) {
         throw error;
       }
